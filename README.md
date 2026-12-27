@@ -16,15 +16,60 @@ A student resale platform for discovering, selling, and saving second-hand campu
 
 ## Screenshots
 
-Captured from the running application:
+Captured from the running application using fictional demonstration accounts and sample listings. Open any image for full resolution.
 
-![Campus Marketplace desktop](docs/screenshots/home.png)
+![Campus Marketplace home with sample listings](docs/screenshots/home.png)
 
-<details><summary>Mobile view and product listing</summary>
+<details>
+<summary>Browse marketplace and product details</summary>
 
-<img src="docs/screenshots/mobile.png" alt="Mobile marketplace" width="300" />
+**Search, filters, categories, pricing, and availability**
 
-![Product listing with uploaded photo](docs/screenshots/listing.png)
+![Browse marketplace](docs/screenshots/browse.png)
+
+**Product photos, condition, seller information, and buyer actions**
+
+![Product details](docs/screenshots/listing.png)
+
+</details>
+
+<details>
+<summary>Seller dashboard and listing editor</summary>
+
+**Manage available and sold listings**
+
+![Seller dashboard](docs/screenshots/dashboard.png)
+
+**Edit listing details and uploaded photos**
+
+![Listing editor](docs/screenshots/listing-editor.png)
+
+</details>
+
+<details>
+<summary>Wishlist and administrator moderation</summary>
+
+**Saved products**
+
+![Wishlist](docs/screenshots/wishlist.png)
+
+**Administrator listing review and removal**
+
+![Listing moderation](docs/screenshots/moderation.png)
+
+</details>
+
+<details>
+<summary>Email verification</summary>
+
+![Successful email verification](docs/screenshots/verification.png)
+
+</details>
+
+<details>
+<summary>Mobile marketplace</summary>
+
+<img src="docs/screenshots/mobile.png" alt="Responsive mobile product details and buyer actions" width="320" />
 
 </details>
 

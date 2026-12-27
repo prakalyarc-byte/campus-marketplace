@@ -39,7 +39,7 @@ test("seller and buyer complete the marketplace workflow", async ({
     page.getByRole("heading", { name: "Browser workflow textbook" }),
   ).toBeVisible();
   await page.screenshot({
-    path: "../docs/screenshots/listing.png",
+    path: "test-results/screenshots/listing.png",
     fullPage: true,
   });
   await page.getByRole("link", { name: "Edit listing", exact: true }).click();
@@ -104,7 +104,7 @@ test("mobile navigation and empty search fit the viewport", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.screenshot({
-    path: "../docs/screenshots/mobile.png",
+    path: "test-results/screenshots/mobile.png",
     fullPage: true,
   });
   await page.getByRole("button", { name: "Toggle navigation" }).click();
