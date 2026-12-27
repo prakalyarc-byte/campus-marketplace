@@ -1,0 +1,31 @@
+package com.campusmarketplace.controller;
+
+import com.campusmarketplace.dto.request.AuthLoginRequest;
+import com.campusmarketplace.dto.request.AuthRegisterRequest;
+import com.campusmarketplace.dto.response.AuthResponse;
+import com.campusmarketplace.service.AuthService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/auth")
+public class AuthController {
+
+  private final AuthService authService;
+
+  @PostMapping("/register")
+  public ResponseEntity<AuthResponse> register(@Valid @RequestBody AuthRegisterRequest request) {
+    return ResponseEntity.ok(authService.register(request));
+  }
+
+  @PostMapping("/login")
+  public ResponseEntity<AuthResponse> login(@Valid @RequestBody AuthLoginRequest request) {
+    return ResponseEntity.ok(authService.login(request));
+  }
+}
