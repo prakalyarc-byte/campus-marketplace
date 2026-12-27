@@ -51,6 +51,10 @@ public class User {
   @Column(nullable = false)
   private boolean admin = false;
 
+  @Builder.Default
+  @Column(nullable = false)
+  private boolean emailVerified = false;
+
   @CreationTimestamp
   @Column(nullable = false, updatable = false)
   private LocalDateTime createdAt;

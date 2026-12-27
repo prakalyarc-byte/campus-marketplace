@@ -61,6 +61,15 @@ jobs:
         working-directory: frontend
         env:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+      - name: Enable local SMTP capture and verification
+        run: docker compose -f compose.yaml -f compose.mail-test.yaml up -d --wait --wait-timeout 180
+      - name: Verify email flow in browser
+        run: npx playwright test email-verification.spec.ts
+        working-directory: frontend
+        env:
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+          EMAIL_VERIFICATION_E2E: 'true'
+          MAILPIT_URL: http://127.0.0.1:8025
       - name: Stop isolated application
         if: always()
-        run: docker compose down
+        run: docker compose -f compose.yaml -f compose.mail-test.yaml down

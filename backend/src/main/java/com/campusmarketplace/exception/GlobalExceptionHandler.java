@@ -41,6 +41,19 @@ public class GlobalExceptionHandler {
     return build(HttpStatus.BAD_REQUEST, "Validation failed", fieldErrors);
   }
 
+  @ExceptionHandler(org.springframework.security.authentication.DisabledException.class)
+  public ResponseEntity<Map<String, Object>> unverified(Exception ex) {
+    return build(HttpStatus.FORBIDDEN, "Verify your email before signing in", null);
+  }
+
+  @ExceptionHandler(org.springframework.mail.MailException.class)
+  public ResponseEntity<Map<String, Object>> mailUnavailable(Exception ex) {
+    return build(
+        HttpStatus.SERVICE_UNAVAILABLE,
+        "Email delivery is temporarily unavailable. Please try again later.",
+        null);
+  }
+
   @ExceptionHandler(org.springframework.security.core.AuthenticationException.class)
   public ResponseEntity<Map<String, Object>> authentication(Exception ex) {
     return build(HttpStatus.UNAUTHORIZED, "Invalid credentials", null);

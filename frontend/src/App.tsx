@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import VerifyEmailPage from "./pages/VerifyEmailPage";
 import AdminPage from "./pages/AdminPage";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -18,6 +19,7 @@ export default function App() {
     <Layout>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/browse" element={<BrowsePage />} />

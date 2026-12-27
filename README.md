@@ -5,7 +5,7 @@ A student resale platform for discovering, selling, and saving second-hand campu
 ## Features
 
 - Registration, password-protected login, logout, and editable student profiles.
-- Optional campus email domain restriction.
+- Email ownership verification with expiring, single-use links, resend cooldowns, and optional campus email domain restrictions.
 - Seller dashboard with paginated listings, editing, deletion, and sold status.
 - Product photos: up to eight validated JPEG/PNG uploads per listing, image gallery, and previews.
 - Categories, title and keyword search, price filters, sorting, and pagination.
@@ -60,7 +60,7 @@ compose.yaml
 
 `users` own `items`; each item belongs to one `category` and has zero or more `item_images`. `wishlists` join users to items with a unique user/item pair. Foreign keys preserve referential integrity; deleting an item removes its images and saved-item references. Administrators have an explicit database role flag, unavailable through registration and profile updates.
 
-Flyway applies `V1__initial_schema.sql` and `V2__administrator_role.sql` to a fresh MySQL database. Hibernate validates the resulting production schema. Back up any existing database before adoption; a database created by the original prototype requires a reviewed Flyway baseline rather than automatic destructive conversion.
+Flyway applies the versioned schema, administrator-role, and email-verification migrations to a fresh MySQL database. Hibernate validates the resulting production schema. Back up any existing database before adoption; a database created by the original prototype requires a reviewed Flyway baseline rather than automatic destructive conversion.
 
 ## Run with Docker
 
@@ -166,7 +166,7 @@ Protected routes require `Authorization: Bearer <token>`. The backend exposes he
 - Put the frontend behind HTTPS before exposing it publicly. Configure DNS and TLS at your hosting ingress/reverse proxy. No paid service is required by the application.
 - The provided Nginx configuration adds a content security policy, anti-framing headers, request size limits, and API/authentication rate limits. Keep the backend private so those limits cannot be bypassed.
 - Passwords use BCrypt; tokens expire after one hour. Logout removes the client session; stateless tokens remain valid until expiration. React escapes user text; there is no raw HTML rendering. CSRF is disabled because API authentication uses explicit bearer headers rather than cookies.
-- Campus-domain checking does **not** verify email ownership or enrollment. Email verification/SSO requires an institution or mail provider and is a future integration.
+- Email confirmation verifies ownership when enabled. Campus-domain checking restricts eligible addresses, but enrollment still requires an institutional identity integration. Existing regular accounts must confirm their address when verification is enabled; previously issued tokens cannot bypass that requirement. Administrators are provisioned separately.
 - Buyer/seller interaction uses authenticated contact details; payments, shipping, escrow, and live chat are outside this project's scope.
 - Back up both MySQL and upload volumes. Storage is local to a single backend deployment; object storage and cleanup of unused uploads are future improvements.
 - Demo data references remote Unsplash images; uploaded product photos are served locally. An empty catalog has a bundled illustration fallback.
@@ -175,3 +175,33 @@ Protected routes require `Authorization: Bearer <token>`. The backend exposes he
 ## Project description
 
 Built a full-stack campus resale marketplace using React, TypeScript, Spring Boot, and MySQL, with secure seller ownership, image uploads, search, saved items, administrator moderation, automated integration/browser tests, and Docker deployment.
+
+## Email verification
+
+Public deployment requires email verification. The ordinary local Compose configuration and the explicitly selected `demo` profile can run without it, so development does not require an email account. Native backend startup enables verification by default; set `EMAIL_VERIFICATION_REQUIRED=false` only for local/demo use.
+
+Registration with verification enabled returns a pending-confirmation response and no login token. The email link opens a confirmation page; a button completes confirmation so email link scanners cannot consume links simply by opening them. Links expire in 30 minutes, work once, and are invalidated when a replacement is issued. The database stores only token hashes. Resend requests return a generic message, and per-account cooldowns combine with the existing proxy rate limits. SMTP failures return a temporary-unavailability response and roll back a new registration.
+
+For local testing without a real mail account:
+
+```sh
+docker compose -f compose.yaml -f compose.mail-test.yaml up --build -d --wait
+```
+
+The application is at `http://localhost:3000` and the captured inbox is at `http://localhost:8025`. Mail stays in this local test inbox; no external email is sent. The inbox port binds only to localhost and is not part of public deployment.
+
+For real delivery, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, a provider-approved `MAIL_FROM`, and `PUBLIC_APP_URL`. STARTTLS and SMTP authentication are enabled by default. Use `SMTP_SSL=true` and `SMTP_STARTTLS=false` for providers requiring implicit TLS. Mail connection/read/write timeouts are bounded. Credentials belong in the server's secret environment, never Git.
+
+## Public HTTPS deployment
+
+`compose.production.yaml` adds Caddy with automatic HTTPS and persistent certificate storage. It forces email verification and requires an explicit public domain and SMTP host:
+
+```sh
+docker compose -f compose.yaml -f compose.production.yaml up --build -d --wait
+```
+
+Before public startup, supply `APP_DOMAIN`, `TLS_EMAIL`, verified SMTP settings, unique database passwords, and a random signing secret. Point the domain's DNS at the deployment server and allow inbound ports 80/443. Keep the database and backend private. Caddy handles certificate renewal and HTTP-to-HTTPS redirects; the existing frontend supplies the content security policy and request limits.
+
+No hosting account, public domain, or external mail service is provisioned by these files. A live public URL and real email delivery require those external resources. Email verification cannot establish university enrollment without an institution-controlled domain/identity service.
+
+The email browser test uses the local inbox. With the mail-test stack running, set `EMAIL_VERIFICATION_E2E=true` and run `npx playwright test email-verification.spec.ts` from `frontend/`. The backend suite independently covers expiry, replay, resend rotation/cooldown, pending accounts, legacy-token rejection, malformed tokens, and SMTP rollback. CI runs both the ordinary marketplace workflow and the SMTP capture workflow.

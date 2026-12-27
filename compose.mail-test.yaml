@@ -1,0 +1,15 @@
+# Local SMTP capture only. Never use this inbox for real user mail.
+services:
+  backend:
+    environment:
+      EMAIL_VERIFICATION_REQUIRED: "true"
+      PUBLIC_APP_URL: http://127.0.0.1:3000
+      SMTP_HOST: inbox
+      SMTP_PORT: "1025"
+      SMTP_AUTH: "false"
+      SMTP_STARTTLS: "false"
+      MAIL_FROM: marketplace@example.test
+  inbox:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"

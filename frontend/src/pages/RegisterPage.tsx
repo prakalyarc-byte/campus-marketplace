@@ -22,6 +22,11 @@ export default function RegisterPage() {
     setBusy(true);
     try {
       const data = await registerUser(form);
+      if (data.verificationRequired) {
+        navigate("/verify-email", { state: { email: form.email } });
+        return;
+      }
+      if (!data.token || !data.user) throw new Error("No session returned");
       login(data.token, data.user);
       navigate("/browse");
     } catch {

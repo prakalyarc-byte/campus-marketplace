@@ -13,11 +13,20 @@ public class CustomUserDetailsService implements UserDetailsService {
 
   private final UserRepository userRepository;
 
+  @org.springframework.beans.factory.annotation.Value("${app.verification.required:true}")
+  private boolean verificationRequired;
+
   @Override
   public UserDetails loadUserByUsername(String username) {
     return userRepository
         .findByEmail(username)
-        .map(UserPrincipal::from)
+        .map(
+            user ->
+                new UserPrincipal(
+                    user.getId(),
+                    user.getEmail(),
+                    user.getPassword(),
+                    !verificationRequired || user.isEmailVerified() || user.isAdmin()))
         .orElseThrow(() -> new UsernameNotFoundException("User not found"));
   }
 }

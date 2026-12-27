@@ -30,6 +30,7 @@ public class AuthService {
   private final PasswordEncoder passwordEncoder;
   private final AuthenticationManager authenticationManager;
   private final JwtService jwtService;
+  private final EmailVerificationService verification;
 
   @Transactional
   public AuthResponse register(AuthRegisterRequest request) {
@@ -55,6 +56,10 @@ public class AuthService {
             .build();
 
     User savedUser = userRepository.save(user);
+    if (verification.isRequired()) {
+      verification.issue(savedUser);
+      return new AuthResponse(null, null, true);
+    }
     String token = jwtService.generateToken(UserPrincipal.from(savedUser));
     return new AuthResponse(token, UserResponse.from(savedUser));
   }

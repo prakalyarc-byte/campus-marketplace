@@ -9,8 +9,9 @@ export type User = {
 };
 
 export type AuthResponse = {
-  token: string;
-  user: User;
+  token: string | null;
+  user: User | null;
+  verificationRequired: boolean;
 };
 
 export type Category = {

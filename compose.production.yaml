@@ -1,0 +1,26 @@
+services:
+  backend:
+    environment:
+      EMAIL_VERIFICATION_REQUIRED: "true"
+      PUBLIC_APP_URL: https://${APP_DOMAIN:?Set APP_DOMAIN to your public DNS name}
+      CORS_ORIGINS: https://${APP_DOMAIN:?Set APP_DOMAIN}
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST}
+      MAIL_FROM: ${MAIL_FROM:?Set a verified MAIL_FROM sender}
+  edge:
+    image: caddy:2-alpine
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN}
+      TLS_EMAIL: ${TLS_EMAIL:?Set TLS_EMAIL}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+    restart: unless-stopped
+volumes:
+  caddy_data:
+  caddy_config:

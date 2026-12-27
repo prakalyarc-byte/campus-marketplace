@@ -20,6 +20,7 @@ import org.springframework.test.web.servlet.*;
       "spring.jpa.hibernate.ddl-auto=create-drop",
       "spring.flyway.enabled=false",
       "app.jwt.secret=dGVzdC1vbmx5LXNpZ25pbmcta2V5LTEyMzQ1Njc4OTAxMjM0NTY3ODkw",
+      "app.verification.required=false",
       "app.admin.email=",
       "app.campus.domain=campus.edu",
       "app.upload-dir=target/test-uploads"

@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import { useState, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { loginUser } from "../api/auth";
@@ -16,10 +17,15 @@ export default function LoginPage() {
     setBusy(true);
     try {
       const data = await loginUser(form);
+      if (!data.token || !data.user) throw new Error("No session returned");
       login(data.token, data.user);
       navigate("/browse");
-    } catch {
-      setError("Invalid credentials");
+    } catch (error) {
+      setError(
+        isAxiosError(error)
+          ? error.response?.data?.message || "Unable to sign in"
+          : "Unable to sign in",
+      );
     } finally {
       setBusy(false);
     }
@@ -66,6 +72,11 @@ export default function LoginPage() {
               </form>
               <div className="text-center mt-3">
                 <Link to="/register">Need an account? Register</Link>
+                <div className="mt-2">
+                  <Link to="/verify-email">
+                    Verify email or request a new link
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

@@ -16,9 +16,10 @@ public class UserPrincipal implements UserDetails {
   private final Long id;
   private final String email;
   private final String password;
+  private final boolean enabled;
 
   public static UserPrincipal from(User user) {
-    return new UserPrincipal(user.getId(), user.getEmail(), user.getPassword());
+    return new UserPrincipal(user.getId(), user.getEmail(), user.getPassword(), true);
   }
 
   @Override
@@ -48,6 +49,6 @@ public class UserPrincipal implements UserDetails {
 
   @Override
   public boolean isEnabled() {
-    return true;
+    return enabled;
   }
 }
